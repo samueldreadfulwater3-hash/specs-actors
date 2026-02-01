@@ -1,0 +1,45 @@
+// API configuration
+const API_URL = "https://us-central1-webbrain-63987.cloudfunctions.net/handle_agent_request";
+const AGENT_ID = "gB7VE7sbpwPbiNaH7VwU";
+const USER_ID = "0cnRYRadcGfHLerdK21UlkA2YN82";
+
+// Send message to agent
+async function chatWithAgent(message) {
+    const endpoint = `${API_URL}/agent/${AGENT_ID}/message`;
+    
+    const payload = {
+        user_id: USER_ID,
+        message: message,
+        model: "gpt-5",  // Available models: gpt-5, gpt-5-mini, gpt-5-nano, o3, gpt-4-turbo, gpt-4, gpt-4.1, gpt-4.1-mini, gpt-4.1-nano
+        stream: false
+    };
+    
+    try {
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('Error:', error);
+        throw error;
+    }
+}
+
+// Example usage
+chatWithAgent("Hello, can you help me?")
+    .then(result => {
+        console.log("Agent response:", result.response);
+    })
+    .catch(error => {
+        console.error("Error:", error);
+    });
